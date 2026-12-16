@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FreshCart — Software Engineering I Project Poster (A1)</title>
+<style>
+  @page {
+    size: 594mm 841mm;
+    margin: 0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1680px;
+    height: 2376px;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .poster {
+    width: 1680px;
+    height: 2376px;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+  }
+  .banner {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #0f172a 100%);
+    color: #ffffff;
+    border-radius: 22px;
+    padding: 34px 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+  }
+  .banner-left h1 {
+    margin: 0 0 8px 0;
+    font-size: 54px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .banner-left .sub {
+    font-size: 22px;
+    color: #ccfbf1;
+    font-weight: 500;
+  }
+  .banner-right {
+    text-align: right;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    padding: 18px 26px;
+    min-width: 440px;
+  }
+  .banner-right div {
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+  .metric-box {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px 14px;
+    text-align: center;
+    border-top: 6px solid #0f766e;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .metric-val {
+    font-size: 36px;
+    font-weight: 800;
+    color: #0f766e;
+  }
+  .metric-lbl {
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+  }
+  .grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 24px;
+    flex: 1;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 24px 28px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  .card-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f766e;
+    margin: 0 0 14px 0;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #ccfbf1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card p, .card li {
+    font-size: 16.5px;
+    line-height: 1.52;
+    color: #1e293b;
+  }
+  .card ul {
+    margin: 0;
+    padding-left: 22px;
+  }
+  .card li { margin-bottom: 7px; }
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .tech-pill {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-left: 6px solid #0f766e;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .tech-pill strong { display: block; font-size: 16px; color: #0f172a; }
+  .tech-pill span { font-size: 13.5px; color: #475569; }
+  .patterns-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .pat-box {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .pat-box strong { font-size: 16px; color: #115e59; display: block; margin-bottom: 4px; }
+  .pat-box span { font-size: 14px; color: #334155; line-height: 1.38; display: block; }
+  .arch-img-wrap {
+    text-align: center;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    padding: 10px;
+  }
+  .arch-img-wrap img {
+    width: 100%;
+    max-height: 495px;
+    object-fit: contain;
+  }
+  .shots-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1.35fr 0.72fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .shot-card {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .shot-card img {
+    width: 100%;
+    height: 270px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+  .shot-card.mobile img {
+    object-fit: contain;
+    background: #ffffff;
+  }
+  .shot-cap {
+    margin-top: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: center;
+  }
+  .footer-bar {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 28px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+  <!-- Header Banner -->
+  <header class="banner">
+    <div class="banner-left">
+      <div style="font-size: 18px; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+        Software Engineering I &bull; Phase 2 Capstone Project
+      </div>
+      <h1>FreshCart &mdash; Online Food Shopping Platform</h1>
+      <div class="sub">Bilingual (EN/AR RTL) Multi-Vendor Grocery Marketplace Built on 4-Tier MVC, GoF Patterns &amp; 3NF Relational Persistence</div>
+    </div>
+    <div class="banner-right">
+      <div><strong>Institution:</strong> Egyptian Chinese University (ECU)</div>
+      <div><strong>Course:</strong> Software Engineering I (Phase 2)</div>
+      <div><strong>Group #:</strong> [Enter Group #] &nbsp;|&nbsp; <strong>Date:</strong> December 2026</div>
+      <div><strong>Team Members:</strong> [Add Student Names &amp; IDs Before Print]</div>
+    </div>
+  </header>
+
+  <!-- Key Verification Metrics -->
+  <section class="metrics-strip">
+    <div class="metric-box"><div class="metric-val">41 + 30</div><div class="metric-lbl">FRs &amp; NFRs Covered</div></div>
+    <div class="metric-box"><div class="metric-val">8 Modules</div><div class="metric-lbl">Worked &amp; Tested</div></div>
+    <div class="metric-box"><div class="metric-val">24 Tables</div><div class="metric-lbl">Normalized 3NF Schema</div></div>
+    <div class="metric-box"><div class="metric-val">4 Patterns</div><div class="metric-lbl">Singleton, Obs, Strat, Fac</div></div>
+    <div class="metric-box"><div class="metric-val">36 / 36</div><div class="metric-lbl">Pytest Cases Passed</div></div>
+    <div class="metric-box"><div class="metric-val">30+ UML</div><div class="metric-lbl">SD, SSD, MVC, Obj, Comm</div></div>
+  </section>
+
+  <!-- Main 2-Column Content -->
+  <div class="grid-2col">
+    <!-- Left Column -->
+    <div class="col">
+      <div class="card">
+        <h2 class="card-title">1. Project Overview &amp; Problem Statement</h2>
+        <p><strong>Problem Statement:</strong> Local grocery shoppers and neighborhood organic stores suffer from fragmented ordering channels, missing nutrition/allergen disclosures, unreliable stock visibility, opaque delivery tracking, and manual cash/invoice reconciliation across English and Arabic-speaking households.</p>
+        <p style="margin-bottom: 0;"><strong>Project Overview:</strong> <strong>FreshCart</strong> solves these challenges through a unified, role-based platform connecting <em>Customers</em>, <em>Vendors</em>, <em>Delivery Agents</em>, and <em>Administrators</em>. Designed via strict IEEE 830 requirements engineering, Jira sprint tracking, and UML 2.5 behavioral/structural modeling, the system delivers secure checkout, real-time courier telemetry, automated inventory alerts, and full English (LTR) / Arabic (RTL) accessibility.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">2. Key Implemented Features (8 Core Modules)</h2>
+        <ul>
+          <li><strong>Auth &amp; Security (M1):</strong> Law 151/2020 consent, OTP verification, salted <code>bcrypt</code>, RBAC guards, 5-attempt lockout, 30-min idle timeout &amp; CSRF protection.</li>
+          <li><strong>Bilingual Catalogue (M2):</strong> EN/AR search, multi-attribute filtering (brand, price, rating, stock), nutrition/allergen/expiry labels &amp; verified reviews.</li>
+          <li><strong>Persistent Cart &amp; Checkout (M3–M4):</strong> DB-saved cart, 14% VAT, free delivery (&ge; 400 EGP), promo validation, Strategy payment &amp; electronic tax invoices.</li>
+          <li><strong>Order Tracking &amp; Refunds (M5):</strong> 5-stage live stepper, courier GPS/ETA, 1-click reorder &amp; pre-dispatch cancel with automatic stock restore and refund.</li>
+          <li><strong>Vendor &amp; Courier Portals (M6–M7):</strong> Auto Out-of-Stock at <code>qty=0</code>, Observer low-stock alerts, order Accept/Ready/Reject &amp; COD auto-settlement.</li>
+          <li><strong>Admin Console &amp; Support (M8):</strong> User/category/promo management, dispatch assignment, <code>ReportGeneratorFactory</code> CSV exports &amp; support ticketing.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">3. Technology Stack</h2>
+        <div class="tech-grid">
+          <div class="tech-pill"><strong>Python 3.14 &amp; Flask</strong><span>MVC Blueprints &amp; Services</span></div>
+          <div class="tech-pill"><strong>SQLite 3 / PostgreSQL</strong><span>24 Tables in 3NF + Indexes</span></div>
+          <div class="tech-pill"><strong>Bootstrap 5.3 RTL/LTR</strong><span>Responsive Mobile &amp; Desktop</span></div>
+          <div class="tech-pill"><strong>bcrypt &amp; CSRF</strong><span>Salted Hashing &amp; RBAC Guards</span></div>
+          <div class="tech-pill"><strong>Pytest &amp; Chrome CDP</strong><span>36 Tests + Recorded Video</span></div>
+          <div class="tech-pill"><strong>Jira &amp; GitHub CI</strong><span>4 Sprints, Feature Branches</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="flex: 1;">
+        <h2 class="card-title">4. Applied Design Patterns (GoF &amp; Lecture 9)</h2>
+        <div class="patterns-grid">
+          <div class="pat-box">
+            <strong>Singleton (Creational)</strong>
+            <span><code>DatabaseManager</code> &amp; <code>AppConfig</code> guarantee single thread-safe DB pool &amp; rule thresholds.</span>
+          </div>
+          <div class="pat-box">
+            <strong>Observer / Pub-Sub (Behavioral)</strong>
+            <span><code>EventManager</code> drives <code>NotificationObserver</code>, <code>AuditLogObserver</code> &amp; <code>InventoryAlertObserver</code>.</span>
+          </div>
+          <div class="pat-box">
+            <strong>Strategy (Behavioral)</strong>
+            <span>Swappable <code>PaymentStrategy</code> (Card/Wallet/COD) &amp; <code>DiscountStrategy</code> (%/Fixed).</span>
+          </div>
+          <div class="pat-box">
+            <strong>Factory Method (Creational)</strong>
+            <span><code>PaymentProcessorFactory</code> &amp; <code>ReportGeneratorFactory</code> (Sales/Orders/Revenue/Users).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col">
+      <div class="card">
+        <h2 class="card-title">5. System Architecture (4-Tier Layered + MVC + Event Bus)</h2>
+        <div class="arch-img-wrap">
+          <img src="../04_System_Architecture/ARCH1_System_Layered_Architecture.png" alt="FreshCart System Architecture">
+        </div>
+      </div>
+
+      <div class="card" style="flex: 1;">
+        <h2 class="card-title">6. Live System Screenshots (Desktop, Arabic RTL &amp; Mobile Responsive)</h2>
+        <div class="shots-grid" style="margin-bottom: 14px;">
+          <div class="shot-card">
+            <img src="../07_Frontend_Design_Screenshots/screenshots/01_desktop_home.png" alt="Desktop Storefront">
+            <div class="shot-cap">Storefront &amp; Bilingual Categories</div>
+          </div>
+          <div class="shot-card">
+            <img src="../07_Frontend_Design_Screenshots/screenshots/06_desktop_checkout_promo.png" alt="Checkout Promo">
+            <div class="shot-cap">Checkout with WELCOME10 &amp; Strategy Pay</div>
+          </div>
+          <div class="shot-card mobile">
+            <img src="../07_Frontend_Design_Screenshots/screenshots/14_mobile_home.png" alt="Mobile Responsive">
+            <div class="shot-cap">Mobile (390&times;844)</div>
+          </div>
+        </div>
+        <div class="shots-grid">
+          <div class="shot-card">
+            <img src="../07_Frontend_Design_Screenshots/screenshots/11_desktop_admin_analytics.png" alt="Admin Console">
+            <div class="shot-cap">Admin Console &amp; ReportGeneratorFactory</div>
+          </div>
+          <div class="shot-card">
+            <img src="../07_Frontend_Design_Screenshots/screenshots/13_desktop_arabic_rtl.png" alt="Arabic RTL">
+            <div class="shot-cap">Native Arabic RTL Mode (dir="rtl")</div>
+          </div>
+          <div class="shot-card mobile">
+            <img src="../07_Frontend_Design_Screenshots/screenshots/17_mobile_order_tracking.png" alt="Mobile Order Tracking">
+            <div class="shot-cap">Mobile Tracking</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer-bar">
+    <span>FreshCart Phase 2 Engineering Package &bull; Full IEEE 830 SRS v2.0 + 30+ UML Diagrams + Working MVC App</span>
+    <span>Tested &amp; Verified: 36 / 36 Pytest Pass &bull; Video Walkthrough &amp; Print-Ready A1 Poster Included</span>
+  </footer>
+</div>
+</body>
+</html>
