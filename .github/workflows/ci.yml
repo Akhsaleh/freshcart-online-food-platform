@@ -1,0 +1,24 @@
+name: FreshCart CI (Phase 2 Pytest Suite)
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r "Software Engineer phase 2/implementation/requirements.txt"
+      - name: Run 36 Automated Pytest Cases
+        working-directory: "Software Engineer phase 2/implementation"
+        run: |
+          python -m pytest -v
