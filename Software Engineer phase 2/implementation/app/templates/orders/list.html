@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_orders }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-bag-check text-success me-2"></i>My Order History (FR-27)</h3>
+{% if orders %}
+<div class="card border-0 shadow-sm rounded-4 p-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Order #</th><th>Store</th><th>Status</th><th>Payment</th><th>Total</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><a href="{{ url_for('orders.detail', order_id=o.order_id) }}" class="fw-bold text-decoration-none">{{ o.order_number }}</a></td>
+          <td>{{ o.vendor_name }}</td>
+          <td><span class="badge bg-primary-subtle text-primary">{{ o.status }}</span></td>
+          <td><span class="small">{{ o.payment_method }} ({{ o.payment_status }})</span></td>
+          <td class="fw-bold">{{ '%.2f'|format(o.total_amount) }} {{ t.currency }}</td>
+          <td class="d-flex flex-wrap gap-1">
+            <a href="{{ url_for('orders.detail', order_id=o.order_id) }}" class="btn btn-outline-success btn-sm">Track</a>
+            <a href="{{ url_for('orders.invoice', order_id=o.order_id) }}" class="btn btn-outline-secondary btn-sm">Invoice</a>
+            <form action="{{ url_for('orders.reorder', order_id=o.order_id) }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-primary btn-sm">Reorder</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm p-5 text-center">
+  <h5>No orders yet</h5>
+  <a href="{{ url_for('catalogue.products') }}" class="btn btn-fresh mx-auto mt-2">Browse Products</a>
+</div>
+{% endif %}
+{% endblock %}

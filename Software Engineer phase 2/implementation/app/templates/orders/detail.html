@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Order {{ order.order_number }}</h3>
+    <span class="badge bg-success">{{ order.status }}</span>
+    <span class="badge bg-secondary">{{ order.payment_method }} &bull; {{ order.payment_status }}</span>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('orders.invoice', order_id=order.order_id) }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-receipt me-1"></i>View E-Invoice</a>
+    <a href="{{ url_for('support.tickets') }}" class="btn btn-outline-warning text-dark btn-sm"><i class="bi bi-flag me-1"></i>Report Issue</a>
+  </div>
+</div>
+
+<!-- Real-Time Order Tracking Stepper (FR-25) -->
+{% set steps = ['Confirmed', 'Preparing', 'ReadyForPickup', 'OutForDelivery', 'Delivered'] %}
+{% set cur_idx = steps.index(order.status) if order.status in steps else -1 %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-success me-1"></i>Real-Time Fulfillment &amp; Tracking</h5>
+  {% if order.status in ('Cancelled', 'Rejected') %}
+    <div class="alert alert-danger mb-0">
+      <strong>Order {{ order.status }}:</strong> {{ order.cancellation_reason }}
+      {% if order.refund %} &mdash; Refund ID: <code>{{ order.refund.gateway_refund_id }}</code> ({{ order.refund.status }}){% endif %}
+    </div>
+  {% else %}
+    <div class="d-flex justify-content-between gap-2">
+      {% for st in steps %}
+      <div class="stepper-item {{ 'active' if loop.index0 <= cur_idx else '' }}">
+        <div class="stepper-dot">{{ loop.index }}</div>
+        <div class="small fw-semibold mt-1">{{ st }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h5 class="fw-bold mb-3">Ordered Items</h5>
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for it in order['items'] %}
+          <tr>
+            <td>{{ it.product_name_snapshot }}</td>
+            <td>{{ '%.2f'|format(it.unit_price) }}</td>
+            <td>{{ it.quantity }}</td>
+            <td class="fw-bold">{{ '%.2f'|format(it.line_total) }} {{ t.currency }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <hr>
+      <div class="row small">
+        <div class="col-6">Subtotal: {{ '%.2f'|format(order.subtotal) }} EGP</div>
+        <div class="col-6">VAT (14%): {{ '%.2f'|format(order.tax_amount) }} EGP</div>
+        <div class="col-6">Delivery: {{ '%.2f'|format(order.delivery_fee) }} EGP</div>
+        <div class="col-6">Discount: -{{ '%.2f'|format(order.discount_amount) }} EGP</div>
+        <div class="col-12 fs-5 fw-bold text-success mt-2">Total: {{ '%.2f'|format(order.total_amount) }} {{ t.currency }}</div>
+      </div>
+    </div>
+
+    {% if g.user.role == 'Customer' and order.status in ('Confirmed', 'Preparing', 'ReadyForPickup') %}
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold text-danger mb-2">Cancel Order (FR-24, FR-28)</h5>
+      <p class="small text-muted">Available prior to dispatch. Online payments are refunded automatically.</p>
+      <form action="{{ url_for('orders.cancel', order_id=order.order_id) }}" method="post" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason for cancellation..." required>
+        <button type="submit" class="btn btn-danger btn-sm text-nowrap">Cancel Order</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h5 class="fw-bold mb-3">Delivery Courier &amp; Live ETA (FR-31)</h5>
+      <p class="small mb-2"><strong>Address:</strong> {{ order.address_label }} &mdash; {{ order.street }}, {{ order.city }}</p>
+      <p class="small mb-3"><strong>Window:</strong> {{ order.slot_date }} ({{ order.start_time }} - {{ order.end_time }})</p>
+      {% if order.delivery %}
+      <div class="p-3 rounded-3 bg-light border">
+        <div class="fw-bold text-success mb-1"><i class="bi bi-bicycle me-1"></i>Courier: {{ order.delivery.agent_name }}</div>
+        <div class="small">Phone: {{ order.delivery.agent_phone }}</div>
+        <div class="small">Vehicle: {{ order.delivery.vehicle_type }} ({{ order.delivery.license_plate }})</div>
+        <div class="small">ETA: <strong>{{ order.delivery.estimated_arrival_time or 'Updating...' }}</strong></div>
+        <div class="small text-muted">GPS Telemetry: {{ order.delivery.current_latitude }}, {{ order.delivery.current_longitude }}</div>
+        {% if order.delivery.delivery_notes %}<div class="small text-primary mt-1">{{ order.delivery.delivery_notes }}</div>{% endif %}
+      </div>
+      {% else %}
+      <div class="alert alert-light border small mb-0">Waiting for store preparation and courier dispatch assignment.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

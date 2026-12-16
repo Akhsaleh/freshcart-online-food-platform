@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_home }}{% endblock %}
+{% block content %}
+<section class="hero-banner p-4 p-md-5 mb-4 shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill fw-semibold">
+        {% if is_rtl %}توصيل سريع خلال ٣٠ دقيقة{% else %}Fresh Harvest &bull; Express 30-Min Delivery{% endif %}
+      </span>
+      <h1 class="display-5 fw-bold mb-2">
+        {% if is_rtl %}تسوق منتجات المزارع والمخابز الطازجة بسهولة{% else %}Farm-Fresh Groceries &amp; Artisan Food, Delivered{% endif %}
+      </h1>
+      <p class="lead opacity-90 mb-4">
+        {% if is_rtl %}اختر من بين أفضل المتاجر المحلية مع دفع آمن وتتبع مباشر للطلب بالخرائط.{% else %}Explore certified organic produce, dairy, bakery, and pantry items from trusted local stores with real-time courier tracking.{% endif %}
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('catalogue.products') }}" class="btn btn-warning fw-bold px-4 py-2">
+          <i class="bi bi-grid me-1"></i>{% if is_rtl %}تصفح المنتجات{% else %}Browse Full Catalogue{% endif %}
+        </a>
+        {% if not g.user %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light px-4 py-2">
+          <i class="bi bi-person-check me-1"></i>{% if is_rtl %}دخول سريع{% else %}Demo Role Sign In{% endif %}
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="bg-white bg-opacity-10 rounded-4 p-3 border border-light border-opacity-25">
+        <div class="small text-uppercase text-warning fw-bold mb-2">{% if is_rtl %}أكواد خصم نشطة{% else %}Active Promo Codes{% endif %}</div>
+        <div class="d-flex justify-content-between small py-1 border-bottom border-light border-opacity-25">
+          <span><code>WELCOME10</code></span><span>10% Off (min 100 EGP)</span>
+        </div>
+        <div class="d-flex justify-content-between small py-1 border-bottom border-light border-opacity-25">
+          <span><code>FRESH20</code></span><span>20% Off (max 80 EGP)</span>
+        </div>
+        <div class="d-flex justify-content-between small py-1">
+          <span><code>SAVE50</code></span><span>50 EGP Off (min 250 EGP)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">{% if is_rtl %}الأقسام الرئيسية{% else %}Shop by Category{% endif %}</h3>
+    <a href="{{ url_for('catalogue.products') }}" class="text-decoration-none fw-semibold text-success">
+      {% if is_rtl %}عرض الكل{% else %}View All{% endif %} <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="row g-3">
+    {% for c in categories %}
+    <div class="col-6 col-md-4 col-lg-2">
+      <a href="{{ url_for('catalogue.products', category_id=c.category_id) }}" class="text-decoration-none">
+        <div class="card border-0 shadow-sm rounded-4 p-3 text-center h-100 product-card">
+          <img src="{{ c.icon_url }}" alt="{{ c.name_en }}" class="mx-auto mb-2" style="height: 52px; width: 68px; object-fit: contain;">
+          <div class="fw-semibold text-dark small">{{ c.name_ar if is_rtl else c.name_en }}</div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">{% if is_rtl %}الأكثر طلباً وتقييماً{% else %}Top Rated Fresh Picks{% endif %}</h3>
+    <span class="badge bg-success-subtle text-success px-3 py-2">Allergen &amp; Expiry Verified (NFR-29)</span>
+  </div>
+  <div class="row g-4">
+    {% for p in products %}
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card product-card h-100 p-3 shadow-sm">
+        <a href="{{ url_for('catalogue.detail', product_id=p.product_id) }}" class="text-decoration-none">
+          <div class="product-img-wrap mb-3">
+            <img src="{{ p.primary_image_url }}" alt="{{ p.name_en }}">
+          </div>
+        </a>
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-light text-dark border small">{{ p.category_name_ar if is_rtl else p.category_name_en }}</span>
+          <span class="small text-warning fw-bold"><i class="bi bi-star-fill"></i> {{ '%.1f'|format(p.avg_rating) }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">
+          <a href="{{ url_for('catalogue.detail', product_id=p.product_id) }}" class="text-dark text-decoration-none">
+            {{ p.name_ar if is_rtl else p.name_en }}
+          </a>
+        </h6>
+        <div class="small text-muted mb-2">{{ p.vendor_name }}</div>
+        <div class="mt-auto">
+          <div class="d-flex align-items-baseline gap-2 mb-2">
+            <span class="fs-5 fw-bold text-success">{{ '%.2f'|format(p.effective_price) }} {{ t.currency }}</span>
+            {% if p.discount_price %}
+            <span class="small text-muted text-decoration-line-through">{{ '%.2f'|format(p.price) }}</span>
+            {% endif %}
+          </div>
+          {% if p.is_out_of_stock or p.stock_quantity <= 0 %}
+            <span class="badge badge-soft-danger w-100 py-2">{{ t.out_of_stock }}</span>
+          {% else %}
+            {% if p.stock_quantity <= p.low_stock_threshold %}
+            <div class="small text-danger fw-semibold mb-1"><i class="bi bi-exclamation-triangle"></i> Only {{ p.stock_quantity }} left</div>
+            {% endif %}
+            {% if g.user and g.user.role == 'Customer' %}
+            <form action="{{ url_for('cart.add_to_cart') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="product_id" value="{{ p.product_id }}">
+              <input type="hidden" name="quantity" value="1">
+              <button class="btn btn-fresh btn-sm w-100 fw-semibold" type="submit"><i class="bi bi-cart-plus me-1"></i>{{ t.add_to_cart }}</button>
+            </form>
+            {% else %}
+            <a href="{{ url_for('catalogue.detail', product_id=p.product_id) }}" class="btn btn-outline-success btn-sm w-100">View Details</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

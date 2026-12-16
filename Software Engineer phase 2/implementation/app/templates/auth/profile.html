@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_profile }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 rounded-4 p-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-person-badge text-success me-2"></i>Profile Settings (FR-5)</h4>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="update_profile">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Full Name</label>
+          <input type="text" name="full_name" class="form-control" value="{{ g.user.full_name }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Email (Verified)</label>
+          <input type="email" class="form-control" value="{{ g.user.email }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ g.user.phone }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Preferred Language (NFR-17)</label>
+          <select name="preferred_language" class="form-select">
+            <option value="en" {% if g.user.preferred_language == 'en' %}selected{% endif %}>English (LTR)</option>
+            <option value="ar" {% if g.user.preferred_language == 'ar' %}selected{% endif %}>العربية (RTL)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-fresh w-100">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-geo-alt text-success me-2"></i>Saved Delivery Addresses</h4>
+      {% if addresses %}
+      <div class="list-group mb-4">
+        {% for a in addresses %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge bg-success me-1">{{ a.label }}</span>
+            {% if a.is_default %}<span class="badge bg-warning text-dark me-1">Default</span>{% endif %}
+            <strong>{{ a.street }}</strong>{% if a.building_no %}, Bldg {{ a.building_no }}{% endif %}, {{ a.city }}
+          </div>
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete_address">
+            <input type="hidden" name="address_id" value="{{ a.address_id }}">
+            <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted">No saved addresses yet.</p>
+      {% endif %}
+
+      <h6 class="fw-bold mb-2">Add New Address</h6>
+      <form method="post" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add_address">
+        <div class="col-md-4"><input type="text" name="label" class="form-control form-control-sm" placeholder="Label (Home/Work)" required></div>
+        <div class="col-md-8"><input type="text" name="street" class="form-control form-control-sm" placeholder="Street Name & Area" required></div>
+        <div class="col-md-4"><input type="text" name="city" class="form-control form-control-sm" placeholder="City" required></div>
+        <div class="col-md-4"><input type="text" name="building_no" class="form-control form-control-sm" placeholder="Building No."></div>
+        <div class="col-md-4">
+          <div class="form-check pt-1">
+            <input class="form-check-input" type="checkbox" name="is_default" value="1" id="defAddr">
+            <label class="form-check-label small" for="defAddr">Set as Default</label>
+          </div>
+        </div>
+        <div class="col-12"><button type="submit" class="btn btn-outline-success btn-sm">Add Address</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
