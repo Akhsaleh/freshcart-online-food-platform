@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_cart }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-cart3 text-success me-2"></i>Shopping Cart (FR-11..14)</h3>
+{% if cart['items'] %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 p-3">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Product</th><th>Unit Price</th><th>Quantity</th><th>Line Total</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for it in cart['items'] %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <img src="{{ it.primary_image_url }}" alt="" style="width: 52px; height: 42px; object-fit: contain;">
+                  <div>
+                    <a href="{{ url_for('catalogue.detail', product_id=it.product_id) }}" class="fw-semibold text-dark text-decoration-none">{{ it.name_ar if is_rtl else it.name_en }}</a>
+                    <div class="small text-muted">{{ it.vendor_name }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ '%.2f'|format(it.unit_price) }} {{ t.currency }}</td>
+              <td>
+                <form action="{{ url_for('cart.update_item', item_id=it.cart_item_id) }}" method="post" class="d-flex gap-1" style="max-width: 140px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="number" name="quantity" value="{{ it.quantity }}" min="1" max="{{ it.stock_quantity }}" class="form-control form-control-sm">
+                  <button class="btn btn-outline-success btn-sm" type="submit">Set</button>
+                </form>
+              </td>
+              <td class="fw-bold">{{ '%.2f'|format(it.line_total) }} {{ t.currency }}</td>
+              <td>
+                <form action="{{ url_for('cart.remove_item', item_id=it.cart_item_id) }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold mb-3">Order Cost Summary</h5>
+      <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>{{ '%.2f'|format(cart.subtotal) }} {{ t.currency }}</span></div>
+      <div class="d-flex justify-content-between mb-2"><span>VAT (14%)</span><span>{{ '%.2f'|format(cart.tax_amount) }} {{ t.currency }}</span></div>
+      <div class="d-flex justify-content-between mb-3"><span>Delivery Fee</span><span>{% if cart.delivery_fee == 0 %}FREE{% else %}{{ '%.2f'|format(cart.delivery_fee) }} {{ t.currency }}{% endif %}</span></div>
+      <hr>
+      <div class="d-flex justify-content-between fs-5 fw-bold mb-4"><span>Estimated Total</span><span class="text-success">{{ '%.2f'|format(cart.total) }} {{ t.currency }}</span></div>
+      <a href="{{ url_for('checkout.checkout') }}" class="btn btn-fresh w-100 py-2 fw-bold">Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+  <h5>Your shopping cart is empty</h5>
+  <p class="text-muted">Browse fresh fruits, dairy, bakery, and organic essentials.</p>
+  <a href="{{ url_for('catalogue.products') }}" class="btn btn-fresh mx-auto px-4">Start Shopping</a>
+</div>
+{% endif %}
+{% endblock %}

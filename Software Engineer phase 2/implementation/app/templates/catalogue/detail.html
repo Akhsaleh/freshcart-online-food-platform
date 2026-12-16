@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name_en }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-md-5">
+      <div class="bg-light rounded-4 p-3 text-center">
+        <img src="{{ product.primary_image_url }}" alt="{{ product.name_en }}" class="img-fluid" style="max-height: 290px;">
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge bg-success-subtle text-success">{{ product.category_name_ar if is_rtl else product.category_name_en }}</span>
+        <span class="badge bg-light text-dark border">{{ product.brand }}</span>
+        <span class="badge bg-warning-subtle text-dark"><i class="bi bi-star-fill text-warning"></i> {{ '%.2f'|format(product.avg_rating) }} ({{ product.total_reviews }} reviews)</span>
+      </div>
+      <h2 class="fw-bold mb-2">{{ product.name_ar if is_rtl else product.name_en }}</h2>
+      <p class="text-muted">{{ product.description_ar if is_rtl else product.description_en }}</p>
+
+      <div class="d-flex align-items-baseline gap-3 my-3">
+        <span class="display-6 fw-bold text-success">{{ '%.2f'|format(product.effective_price) }} {{ t.currency }}</span>
+        {% if product.discount_price %}
+        <span class="fs-5 text-muted text-decoration-line-through">{{ '%.2f'|format(product.price) }} {{ t.currency }}</span>
+        {% endif %}
+      </div>
+
+      <div class="row g-2 small mb-4">
+        <div class="col-sm-6"><strong>Vendor:</strong> {{ product.vendor_name }}</div>
+        <div class="col-sm-6"><strong>Availability:</strong>
+          {% if product.is_out_of_stock or product.stock_quantity <= 0 %}
+            <span class="text-danger fw-bold">Out of Stock</span>
+          {% else %}
+            <span class="text-success fw-bold">{{ product.stock_quantity }} units available</span>
+          {% endif %}
+        </div>
+        <div class="col-12"><strong>Ingredients:</strong> {{ product.ingredients }}</div>
+        <div class="col-12"><strong>Nutrition Facts:</strong> {{ product.nutrition_info }}</div>
+        <div class="col-sm-6"><strong>Allergens (NFR-29):</strong> <span class="text-danger fw-semibold">{{ product.allergen_info }}</span></div>
+        <div class="col-sm-6"><strong>Expiry Date:</strong> {{ product.expiry_date or 'Fresh Daily' }}</div>
+      </div>
+
+      {% if not product.is_out_of_stock and product.stock_quantity > 0 %}
+        {% if g.user and g.user.role == 'Customer' %}
+        <form action="{{ url_for('cart.add_to_cart') }}" method="post" class="d-flex gap-2 align-items-center" style="max-width: 360px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="product_id" value="{{ product.product_id }}">
+          <input type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}" class="form-control" style="width: 90px;">
+          <button type="submit" class="btn btn-fresh flex-grow-1 fw-semibold"><i class="bi bi-cart-plus me-1"></i>{{ t.add_to_cart }}</button>
+        </form>
+        {% elif not g.user %}
+        <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-fresh">Sign in as Customer to Purchase</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+  <h4 class="fw-bold mb-3"><i class="bi bi-chat-square-quote text-success me-2"></i>Customer Ratings &amp; Verified Reviews (FR-10)</h4>
+  {% if can_review %}
+  <form method="post" class="border rounded-3 p-3 bg-light mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h6 class="fw-bold">Write a Verified Purchase Review</h6>
+    <div class="row g-2 align-items-center">
+      <div class="col-md-3">
+        <select name="rating" class="form-select form-select-sm">
+          <option value="5">5 Stars - Excellent</option>
+          <option value="4">4 Stars - Very Good</option>
+          <option value="3">3 Stars - Good</option>
+          <option value="2">2 Stars - Fair</option>
+          <option value="1">1 Star - Poor</option>
+        </select>
+      </div>
+      <div class="col-md-7">
+        <input type="text" name="comment" class="form-control form-control-sm" placeholder="Share freshness and quality feedback..." required>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-fresh btn-sm w-100">Submit</button>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if product.reviews %}
+    {% for r in product.reviews %}
+    <div class="border-bottom py-3">
+      <div class="d-flex justify-content-between">
+        <strong>{{ r.reviewer_name }}</strong>
+        <span class="text-warning fw-bold">{% for _ in range(r.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}</span>
+      </div>
+      <p class="mb-0 text-muted small mt-1">{{ r.comment }}</p>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted mb-0">No customer reviews yet for this product.</p>
+  {% endif %}
+</div>
+{% endblock %}

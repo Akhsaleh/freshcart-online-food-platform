@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ order.invoice_number }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mx-auto" style="max-width: 740px;">
+  <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+    <div>
+      <h3 class="fw-bold text-success mb-0">FreshCart Electronic Tax Invoice</h3>
+      <div class="small text-muted">Invoice #: <strong>{{ order.invoice_number }}</strong> &bull; Order #: {{ order.order_number }}</div>
+    </div>
+    <button onclick="window.print()" class="btn btn-outline-dark btn-sm d-print-none"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+  </div>
+  <div class="row small mb-4">
+    <div class="col-6">
+      <strong>Billed To:</strong><br>{{ order.customer_name }}<br>{{ order.street }}, {{ order.city }}<br>{{ order.customer_phone }}
+    </div>
+    <div class="col-6 text-end">
+      <strong>Merchant:</strong><br>{{ order.vendor_name }}<br>Payment: {{ order.payment_method }} ({{ order.payment_status }})<br>TX Ref: <code>{{ order.gateway_transaction_id or 'N/A' }}</code>
+    </div>
+  </div>
+  <table class="table table-bordered align-middle small">
+    <thead class="table-light"><tr><th>Item</th><th class="text-end">Unit Price</th><th class="text-center">Qty</th><th class="text-end">Line Total</th></tr></thead>
+    <tbody>
+      {% for it in order['items'] %}
+      <tr>
+        <td>{{ it.product_name_snapshot }}</td>
+        <td class="text-end">{{ '%.2f'|format(it.unit_price) }}</td>
+        <td class="text-center">{{ it.quantity }}</td>
+        <td class="text-end">{{ '%.2f'|format(it.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="ms-auto" style="max-width: 280px;">
+    <div class="d-flex justify-content-between small"><span>Subtotal</span><span>{{ '%.2f'|format(order.subtotal) }} EGP</span></div>
+    <div class="d-flex justify-content-between small"><span>Discount</span><span>-{{ '%.2f'|format(order.discount_amount) }} EGP</span></div>
+    <div class="d-flex justify-content-between small"><span>VAT (14%)</span><span>{{ '%.2f'|format(order.tax_amount) }} EGP</span></div>
+    <div class="d-flex justify-content-between small"><span>Delivery Fee</span><span>{{ '%.2f'|format(order.delivery_fee) }} EGP</span></div>
+    <hr class="my-2">
+    <div class="d-flex justify-content-between fw-bold fs-5 text-success"><span>Total</span><span>{{ '%.2f'|format(order.total_amount) }} EGP</span></div>
+  </div>
+</div>
+{% endblock %}

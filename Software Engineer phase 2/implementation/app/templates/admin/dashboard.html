@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_admin }}{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-speedometer2 text-success me-2"></i>Platform Administration Console (FR-29, FR-36..41)</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg"><div class="kpi-card p-3"><div class="small text-muted">Active Users</div><div class="fs-4 fw-bold">{{ data.kpis.total_users }}</div></div></div>
+  <div class="col-6 col-lg"><div class="kpi-card p-3"><div class="small text-muted">Total Orders</div><div class="fs-4 fw-bold">{{ data.kpis.total_orders }}</div></div></div>
+  <div class="col-6 col-lg"><div class="kpi-card p-3"><div class="small text-muted">Active Products</div><div class="fs-4 fw-bold">{{ data.kpis.active_products }}</div></div></div>
+  <div class="col-6 col-lg"><div class="kpi-card p-3"><div class="small text-muted">Open Tickets</div><div class="fs-4 fw-bold text-warning">{{ data.kpis.open_tickets }}</div></div></div>
+  <div class="col-12 col-lg"><div class="kpi-card p-3"><div class="small text-muted">Platform Revenue</div><div class="fs-4 fw-bold text-success">{{ '%.2f'|format(data.kpis.total_revenue) }} EGP</div></div></div>
+</div>
+
+<!-- Analytical Reports (Factory Method Pattern FR-39) -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-line text-success me-1"></i>{{ report.title }} (Factory Method FR-39)</h5>
+    <div class="d-flex flex-wrap gap-1">
+      {% for rt in ['sales', 'orders', 'revenue', 'users'] %}
+      <a href="{{ url_for('admin.dashboard', report=rt) }}" class="btn btn-sm {{ 'btn-fresh' if active_report == rt else 'btn-outline-secondary' }}">{{ rt|title }}</a>
+      {% endfor %}
+      <a href="{{ url_for('admin.export_report', report_type=active_report) }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>CSV</a>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-3 mb-3 small">
+    {% for k, v in report.summary.items() %}
+    <span class="badge bg-light text-dark border px-3 py-2">{{ k }}: <strong>{{ v }}</strong></span>
+    {% endfor %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle mb-0">
+      <thead><tr>{% for c in report.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for r in report.rows[:10] %}
+        <tr>{% for cell in r %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Delivery Dispatch Assignment (FR-29) -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-send-check text-success me-1"></i>Assign Orders to Delivery Agents (FR-29)</h5>
+  {% if data.ready_orders %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Order #</th><th>Store</th><th>Destination</th><th>Status</th><th>Assign Courier</th></tr></thead>
+      <tbody>
+        {% for o in data.ready_orders %}
+        <tr>
+          <td class="fw-bold">{{ o.order_number }}</td>
+          <td>{{ o.vendor_name }}</td>
+          <td class="small">{{ o.customer_name }} &mdash; {{ o.street }}, {{ o.city }}</td>
+          <td><span class="badge bg-warning text-dark">{{ o.status }}</span></td>
+          <td>
+            <form action="{{ url_for('admin.assign_delivery') }}" method="post" class="d-flex gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="order_id" value="{{ o.order_id }}">
+              <select name="agent_id" class="form-select form-select-sm" style="width: 190px;">
+                {% for a in data.agents %}<option value="{{ a.agent_id }}">{{ a.full_name }} ({{ a.vehicle_type }})</option>{% endfor %}
+              </select>
+              <button class="btn btn-fresh btn-sm">Assign</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted small mb-0">All confirmed/ready orders currently have delivery assignments.</p>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- User Account Management (FR-36) -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+      <h5 class="fw-bold mb-3">User Accounts (FR-36)</h5>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle small mb-0">
+          <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for u in data.users %}
+            <tr>
+              <td><strong>{{ u.full_name }}</strong><div class="text-muted">{{ u.email }}</div></td>
+              <td>{{ u.role }}</td>
+              <td><span class="badge {{ 'bg-success' if u.status=='Active' else 'bg-danger' }}">{{ u.status }}</span></td>
+              <td>
+                {% if u.user_id != g.user.user_id %}
+                <form action="{{ url_for('admin.user_status', user_id=u.user_id) }}" method="post" class="d-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select name="status" class="form-select form-select-sm" style="width: 115px;">
+                    <option value="Active" {% if u.status=='Active' %}selected{% endif %}>Active</option>
+                    <option value="Suspended" {% if u.status=='Suspended' %}selected{% endif %}>Suspended</option>
+                    <option value="Deleted" {% if u.status=='Deleted' %}selected{% endif %}>Deleted</option>
+                  </select>
+                  <button class="btn btn-outline-primary btn-sm">Set</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories & Promotions (FR-37, FR-38) -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+      <h5 class="fw-bold mb-3">Categories &amp; Vendors (FR-37)</h5>
+      <form action="{{ url_for('admin.add_category') }}" method="post" class="d-flex gap-2 mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="name_en" class="form-control form-control-sm" placeholder="Category EN" required>
+        <input type="text" name="name_ar" class="form-control form-control-sm" placeholder="Category AR">
+        <button class="btn btn-fresh btn-sm">Add</button>
+      </form>
+      {% for v in data.vendors %}
+      <div class="d-flex justify-content-between align-items-center small border-top py-2">
+        <span><strong>{{ v.store_name }}</strong> ({{ 'Active' if v.is_active else 'Inactive' }})</span>
+        <form action="{{ url_for('admin.toggle_vendor', vendor_id=v.vendor_id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-secondary btn-sm">Toggle</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold mb-3">Create Promo Code (FR-38)</h5>
+      <form action="{{ url_for('admin.add_promotion') }}" method="post" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-6"><input type="text" name="code" class="form-control form-control-sm" placeholder="CODE25" required></div>
+        <div class="col-6">
+          <select name="discount_type" class="form-select form-select-sm">
+            <option value="PERCENTAGE">PERCENTAGE (%)</option>
+            <option value="FIXED">FIXED (EGP)</option>
+          </select>
+        </div>
+        <div class="col-6"><input type="number" step="0.01" name="discount_value" class="form-control form-control-sm" placeholder="Value" required></div>
+        <div class="col-6"><input type="number" step="0.01" name="min_order_amount" class="form-control form-control-sm" placeholder="Min Order" value="100"></div>
+        <div class="col-6"><input type="date" name="start_date" class="form-control form-control-sm" value="2026-12-01" required></div>
+        <div class="col-6"><input type="date" name="end_date" class="form-control form-control-sm" value="2027-03-01" required></div>
+        <div class="col-12"><button class="btn btn-fresh btn-sm w-100">Save Promotion</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Support Tickets Queue (FR-40) -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+  <h5 class="fw-bold mb-3">Support Tickets &amp; Audit Trail (FR-40, NFR-27)</h5>
+  {% for tk in data.tickets %}
+  <div class="border rounded-3 p-3 mb-2">
+    <div class="d-flex justify-content-between small mb-1">
+      <strong>{{ tk.ticket_number }} &mdash; {{ tk.subject }}</strong>
+      <span class="badge bg-warning text-dark">{{ tk.status }} ({{ tk.issue_category }})</span>
+    </div>
+    <p class="small text-muted mb-2">{{ tk.description }} (Customer: {{ tk.customer_name }})</p>
+    <form action="{{ url_for('admin.respond_ticket', ticket_id=tk.ticket_id) }}" method="post" class="d-flex gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="response_text" class="form-control form-control-sm" placeholder="Write official support response..." required>
+      <select name="status" class="form-select form-select-sm" style="width: 130px;">
+        <option value="InProgress">InProgress</option>
+        <option value="Resolved">Resolved</option>
+        <option value="Closed">Closed</option>
+      </select>
+      <button class="btn btn-fresh btn-sm">Reply</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

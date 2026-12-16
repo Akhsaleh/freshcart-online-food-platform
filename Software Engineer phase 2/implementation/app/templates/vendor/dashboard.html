@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_vendor }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0"><i class="bi bi-shop text-success me-2"></i>{{ data.vendor.store_name }} &mdash; Vendor Hub</h3>
+    <span class="small text-muted">Manage products, automatic stock alerts (FR-34/35), and incoming orders (FR-32/33)</span>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="kpi-card p-3"><div class="small text-muted">Store Revenue</div><div class="fs-4 fw-bold text-success">{{ '%.2f'|format(data.revenue) }} EGP</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi-card p-3"><div class="small text-muted">Products Listed</div><div class="fs-4 fw-bold">{{ data.products|length }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi-card p-3 border-warning"><div class="small text-muted">Low-Stock Alerts</div><div class="fs-4 fw-bold text-warning">{{ data.low_stock_products|length }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi-card p-3 border-danger"><div class="small text-muted">Out of Stock</div><div class="fs-4 fw-bold text-danger">{{ data.out_of_stock_products|length }}</div></div></div>
+</div>
+
+{% if data.low_stock_products or data.out_of_stock_products %}
+<div class="alert alert-warning shadow-sm mb-4">
+  <strong><i class="bi bi-exclamation-triangle-fill me-1"></i>Inventory Alerts (Observer Pattern FR-34/35):</strong>
+  {% for p in data.out_of_stock_products %}<span class="badge bg-danger me-1">{{ p.name_en }} (0 - Out of Stock)</span>{% endfor %}
+  {% for p in data.low_stock_products %}<span class="badge bg-warning text-dark me-1">{{ p.name_en }} ({{ p.stock_quantity }} left)</span>{% endfor %}
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+  <h5 class="fw-bold mb-3">Incoming Store Orders (FR-33)</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for o in data.orders %}
+        <tr>
+          <td class="fw-bold">{{ o.order_number }}</td>
+          <td>{{ o.customer_name }} ({{ o.customer_phone }})</td>
+          <td>{{ '%.2f'|format(o.total_amount) }} EGP</td>
+          <td><span class="badge bg-primary-subtle text-primary">{{ o.status }}</span></td>
+          <td class="d-flex flex-wrap gap-1">
+            {% if o.status == 'Confirmed' %}
+            <form action="{{ url_for('vendor.order_action', order_id=o.order_id, action='accept') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-success btn-sm">Accept</button></form>
+            <form action="{{ url_for('vendor.order_action', order_id=o.order_id, action='reject') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger btn-sm">Reject</button></form>
+            {% elif o.status == 'Preparing' %}
+            <form action="{{ url_for('vendor.order_action', order_id=o.order_id, action='ready') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-warning btn-sm">Mark Ready for Pickup</button></form>
+            {% else %}
+            <span class="small text-muted">No pending action</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold mb-3">Product Inventory (FR-32, FR-34)</h5>
+      <div class="table-responsive">
+        <table class="table align-middle small mb-0">
+          <thead class="table-light"><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Quick Stock Update</th></tr></thead>
+          <tbody>
+            {% for p in data.products %}
+            <tr>
+              <td class="fw-semibold">{{ p.name_en }}<div class="text-muted">{{ p.category_name }}</div></td>
+              <td>{{ '%.2f'|format(p.discount_price or p.price) }} EGP</td>
+              <td>{{ p.stock_quantity }}</td>
+              <td>
+                {% if p.is_out_of_stock %}<span class="badge bg-danger">Out of Stock</span>
+                {% elif p.stock_quantity <= p.low_stock_threshold %}<span class="badge bg-warning text-dark">Low Stock</span>
+                {% else %}<span class="badge bg-success">In Stock</span>{% endif %}
+              </td>
+              <td>
+                <form action="{{ url_for('vendor.update_stock', product_id=p.product_id) }}" method="post" class="d-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="number" name="stock_quantity" value="{{ p.stock_quantity }}" min="0" class="form-control form-control-sm" style="width: 75px;">
+                  <button class="btn btn-outline-primary btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold mb-3">Add New Product (FR-32)</h5>
+      <form action="{{ url_for('vendor.add_product') }}" method="post" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-12"><input type="text" name="name_en" class="form-control form-control-sm" placeholder="Product Name (EN)" required></div>
+        <div class="col-12"><input type="text" name="name_ar" class="form-control form-control-sm" placeholder="Product Name (AR)"></div>
+        <div class="col-12">
+          <select name="category_id" class="form-select form-select-sm">
+            {% for c in categories %}<option value="{{ c.category_id }}">{{ c.name_en }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6"><input type="number" step="0.01" name="price" class="form-control form-control-sm" placeholder="Price (EGP)" required></div>
+        <div class="col-6"><input type="number" name="stock_quantity" class="form-control form-control-sm" placeholder="Stock Qty" value="10" required></div>
+        <div class="col-6"><input type="text" name="brand" class="form-control form-control-sm" placeholder="Brand"></div>
+        <div class="col-6"><input type="date" name="expiry_date" class="form-control form-control-sm"></div>
+        <div class="col-12"><input type="text" name="allergen_info" class="form-control form-control-sm" placeholder="Allergens (e.g. Dairy, Nuts, None)"></div>
+        <div class="col-12"><button class="btn btn-fresh btn-sm w-100 mt-2">Publish Product</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

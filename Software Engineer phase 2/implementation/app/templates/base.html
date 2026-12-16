@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ t.brand }}{% endblock %} | {{ t.brand }}</title>
+  {% if is_rtl %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.rtl.min.css') }}">
+  {% else %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-freshcart sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('catalogue.home') }}">
+        <i class="bi bi-basket2-fill fs-4 text-warning"></i>
+        <span>{{ t.brand }}</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('catalogue.home') }}"><i class="bi bi-house-door me-1"></i>{{ t.nav_home }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('catalogue.products') }}"><i class="bi bi-grid me-1"></i>{{ t.nav_catalogue }}</a>
+          </li>
+          {% if g.user and g.user.role == 'Customer' %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('orders.list_orders') }}"><i class="bi bi-bag-check me-1"></i>{{ t.nav_orders }}</a>
+          </li>
+          {% endif %}
+          {% if g.user and g.user.role == 'Vendor' %}
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-warning" href="{{ url_for('vendor.dashboard') }}"><i class="bi bi-shop me-1"></i>{{ t.nav_vendor }}</a>
+          </li>
+          {% endif %}
+          {% if g.user and g.user.role == 'DeliveryAgent' %}
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-warning" href="{{ url_for('delivery.dashboard') }}"><i class="bi bi-truck me-1"></i>{{ t.nav_delivery }}</a>
+          </li>
+          {% endif %}
+          {% if g.user and g.user.role == 'Administrator' %}
+          <li class="nav-item">
+            <a class="nav-link fw-semibold text-warning" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>{{ t.nav_admin }}</a>
+          </li>
+          {% endif %}
+          {% if g.user %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('support.tickets') }}"><i class="bi bi-life-preserver me-1"></i>{{ t.nav_support }}</a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <form class="d-flex me-lg-3 my-2 my-lg-0" action="{{ url_for('catalogue.products') }}" method="get">
+          <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="{{ t.search_placeholder }}" aria-label="Search">
+          <button class="btn btn-warning btn-sm fw-semibold" type="submit">{{ t.search_btn }}</button>
+        </form>
+
+        <div class="d-flex align-items-center gap-2">
+          <a href="{{ url_for('auth.switch_language', lang='en' if is_rtl else 'ar') }}" class="btn btn-outline-light btn-sm">
+            <i class="bi bi-translate me-1"></i>{{ t.lang_switch }}
+          </a>
+          {% if g.user %}
+            {% if g.user.role == 'Customer' %}
+            <a href="{{ url_for('cart.view_cart') }}" class="btn btn-light btn-sm position-relative">
+              <i class="bi bi-cart3"></i>
+              <span class="badge bg-danger rounded-pill">{{ g.cart_count }}</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('support.notifications') }}" class="btn btn-outline-light btn-sm position-relative" title="{{ t.nav_notifications }}">
+              <i class="bi bi-bell"></i>
+              {% if g.unread_notifications > 0 %}
+              <span class="badge bg-warning text-dark rounded-pill">{{ g.unread_notifications }}</span>
+              {% endif %}
+            </a>
+            <div class="dropdown">
+              <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle me-1"></i>{{ g.user.full_name.split(' ')[0] }}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-item-text small text-muted">{{ g.user.role }}</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="bi bi-person me-2"></i>{{ t.nav_profile }}</a></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>{{ t.nav_logout }}</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">{{ t.nav_login }}</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-warning btn-sm fw-semibold">{{ t.nav_register }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-top bg-white py-3 mt-5 d-none d-md-block">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center small text-muted">
+      <span><strong>{{ t.brand }}</strong> &mdash; Online Food Shopping Platform (Software Engineering I &bull; Phase 2 MVC)</span>
+      <span>Bilingual EN/AR (RTL) &bull; PCI-DSS Tokenized Checkout &bull; Egypt Law 151/2020 Compliant</span>
+    </div>
+  </footer>
+
+  <!-- Mobile Responsive Sticky Navigation (NFR-21) -->
+  <nav class="mobile-bottom-nav d-md-none py-2">
+    <div class="container d-flex justify-content-around text-center small">
+      <a href="{{ url_for('catalogue.home') }}" class="text-decoration-none text-dark"><i class="bi bi-house d-block fs-5"></i>{{ t.nav_home }}</a>
+      <a href="{{ url_for('catalogue.products') }}" class="text-decoration-none text-dark"><i class="bi bi-grid d-block fs-5"></i>{{ t.nav_catalogue }}</a>
+      {% if g.user and g.user.role == 'Customer' %}
+      <a href="{{ url_for('cart.view_cart') }}" class="text-decoration-none text-dark"><i class="bi bi-cart3 d-block fs-5"></i>{{ t.nav_cart }} ({{ g.cart_count }})</a>
+      <a href="{{ url_for('orders.list_orders') }}" class="text-decoration-none text-dark"><i class="bi bi-bag d-block fs-5"></i>{{ t.nav_orders }}</a>
+      {% elif g.user %}
+      <a href="{{ url_for('auth.profile') }}" class="text-decoration-none text-dark"><i class="bi bi-person d-block fs-5"></i>{{ t.nav_profile }}</a>
+      {% else %}
+      <a href="{{ url_for('auth.login') }}" class="text-decoration-none text-dark"><i class="bi bi-box-arrow-in-right d-block fs-5"></i>{{ t.nav_login }}</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_delivery }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0"><i class="bi bi-truck text-success me-2"></i>Delivery Agent Portal (FR-30, FR-31)</h3>
+    <span class="small text-muted">{{ data.agent.full_name }} &bull; {{ data.agent.vehicle_type }} ({{ data.agent.license_plate }})</span>
+  </div>
+  <form action="{{ url_for('delivery.toggle_availability') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn {{ 'btn-success' if data.agent.is_available else 'btn-outline-secondary' }} btn-sm fw-semibold">
+      Status: {{ 'Available for Dispatch' if data.agent.is_available else 'Offline' }} (Toggle)
+    </button>
+  </form>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4">
+  <h5 class="fw-bold mb-3">Assigned Deliveries</h5>
+  {% if data.deliveries %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>Order #</th><th>Pickup &rarr; Customer</th><th>Payment</th><th>Delivery Status</th><th>Update Status &amp; GPS</th></tr></thead>
+      <tbody>
+        {% for d in data.deliveries %}
+        <tr>
+          <td class="fw-bold">{{ d.order_number }}</td>
+          <td class="small">
+            <strong>{{ d.vendor_name }}</strong> &rarr; {{ d.customer_name }} ({{ d.customer_phone }})<br>
+            <span class="text-muted">{{ d.street }}, {{ d.city }}</span>
+          </td>
+          <td class="small">{{ d.payment_method }}<br><span class="badge bg-light text-dark border">{{ d.payment_status }}</span></td>
+          <td><span class="badge bg-info-subtle text-info-emphasis">{{ d.status }}</span></td>
+          <td>
+            {% if d.status != 'Delivered' %}
+            <form action="{{ url_for('delivery.update_status', delivery_id=d.delivery_id) }}" method="post" class="d-flex flex-wrap gap-1 align-items-center">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="status" class="form-select form-select-sm" style="width: 145px;">
+                <option value="PickedUp">PickedUp</option>
+                <option value="OutForDelivery">OutForDelivery</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Failed">Failed</option>
+              </select>
+              <input type="text" name="notes" class="form-control form-control-sm" placeholder="GPS/ETA note" style="width: 140px;">
+              <button class="btn btn-fresh btn-sm">Update</button>
+            </form>
+            {% else %}
+            <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill"></i> Completed</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">No deliveries assigned yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

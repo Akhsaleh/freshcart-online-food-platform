@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-credit-card-2-front text-success me-2"></i>Checkout &amp; Payment (FR-15..23)</h3>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="promo_code" value="{{ promo_code }}">
+
+      <h5 class="fw-bold mb-3">1. Select Delivery Address (FR-15)</h5>
+      {% if addresses %}
+      <div class="mb-3">
+        {% for a in addresses %}
+        <div class="form-check border rounded-3 p-2 mb-2">
+          <input class="form-check-input ms-1" type="radio" name="address_id" id="addr{{ a.address_id }}" value="{{ a.address_id }}" {% if a.is_default or loop.first %}checked{% endif %}>
+          <label class="form-check-label ms-2" for="addr{{ a.address_id }}">
+            <strong>{{ a.label }}</strong> &mdash; {{ a.street }}, {{ a.city }}
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <details class="mb-4">
+        <summary class="small fw-semibold text-success" style="cursor:pointer;">+ Or enter a new delivery address</summary>
+        <div class="row g-2 mt-2">
+          <div class="col-md-4"><input type="text" name="new_label" class="form-control form-control-sm" placeholder="Label"></div>
+          <div class="col-md-5"><input type="text" name="new_street" class="form-control form-control-sm" placeholder="Street"></div>
+          <div class="col-md-3"><input type="text" name="new_city" class="form-control form-control-sm" placeholder="City"></div>
+        </div>
+      </details>
+
+      <h5 class="fw-bold mb-3">2. Choose Delivery Time Slot (FR-16)</h5>
+      <select name="slot_id" class="form-select mb-4" required>
+        {% for s in slots %}
+        <option value="{{ s.slot_id }}">{{ s.slot_date }} | {{ s.start_time }} - {{ s.end_time }} ({{ s.max_orders - s.current_orders }} spots left)</option>
+        {% endfor %}
+      </select>
+
+      <h5 class="fw-bold mb-3">3. Payment Method (Strategy Pattern &bull; FR-20..21)</h5>
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="payment_method" id="pmCC" value="CreditCard" checked><label class="btn btn-outline-success w-100 btn-sm" for="pmCC">Credit Card</label></div>
+        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="payment_method" id="pmDC" value="DebitCard"><label class="btn btn-outline-success w-100 btn-sm" for="pmDC">Debit Card</label></div>
+        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="payment_method" id="pmDW" value="DigitalWallet"><label class="btn btn-outline-success w-100 btn-sm" for="pmDW">Digital Wallet</label></div>
+        <div class="col-6 col-md-3"><input type="radio" class="btn-check" name="payment_method" id="pmCOD" value="CashOnDelivery"><label class="btn btn-outline-success w-100 btn-sm" for="pmCOD">Cash on Delivery</label></div>
+      </div>
+      <div class="p-3 bg-light rounded-3 small mb-4">
+        <label class="form-label fw-semibold">Tokenized Card Last 4 Digits (PCI-DSS NFR-7; enter <code>0000</code> to test decline)</label>
+        <input type="text" name="card_last4" value="4242" maxlength="4" class="form-control form-control-sm" style="max-width: 160px;">
+      </div>
+
+      <button type="submit" class="btn btn-fresh w-100 py-2 fw-bold fs-6">Confirm &amp; Place Order</button>
+    </form>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+      <h5 class="fw-bold mb-3">Promo Code (FR-17)</h5>
+      <form method="post" class="input-group mb-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="apply_promo">
+        <input type="text" name="promo_code" value="{{ promo_code }}" class="form-control" placeholder="WELCOME10 / FRESH20 / SAVE50">
+        <button class="btn btn-outline-success fw-semibold" type="submit">Apply</button>
+      </form>
+      {% if promo_feedback %}
+      <div class="small fw-semibold {{ 'text-success' if promo_feedback[0] else 'text-danger' }}">{{ promo_feedback[1] }}</div>
+      {% endif %}
+    </div>
+
+    {% set taxable = [0, cart.subtotal - discount_amount]|max %}
+    {% set vat = (taxable * app_config.vat_rate)|round(2) %}
+    {% set grand = (taxable + vat + cart.delivery_fee)|round(2) %}
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+      <h5 class="fw-bold mb-3">Order Summary (FR-18)</h5>
+      {% for it in cart['items'] %}
+      <div class="d-flex justify-content-between small mb-2">
+        <span>{{ it.quantity }}x {{ it.name_en }}</span>
+        <span>{{ '%.2f'|format(it.line_total) }} {{ t.currency }}</span>
+      </div>
+      {% endfor %}
+      <hr>
+      <div class="d-flex justify-content-between small mb-1"><span>Subtotal</span><span>{{ '%.2f'|format(cart.subtotal) }} {{ t.currency }}</span></div>
+      {% if discount_amount > 0 %}
+      <div class="d-flex justify-content-between small text-success fw-semibold mb-1"><span>Promo Discount ({{ promo_code }})</span><span>-{{ '%.2f'|format(discount_amount) }} {{ t.currency }}</span></div>
+      {% endif %}
+      <div class="d-flex justify-content-between small mb-1"><span>VAT (14%)</span><span>{{ '%.2f'|format(vat) }} {{ t.currency }}</span></div>
+      <div class="d-flex justify-content-between small mb-2"><span>Delivery Fee</span><span>{{ '%.2f'|format(cart.delivery_fee) }} {{ t.currency }}</span></div>
+      <hr>
+      <div class="d-flex justify-content-between fs-5 fw-bold"><span>Final Total</span><span class="text-success">{{ '%.2f'|format(grand) }} {{ t.currency }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

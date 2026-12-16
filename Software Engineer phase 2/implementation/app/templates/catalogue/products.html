@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ t.nav_catalogue }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-funnel text-success me-1"></i>Filter &amp; Sort (FR-6..8)</h5>
+      <form method="get" action="{{ url_for('catalogue.products') }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Keyword</label>
+          <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.q }}" placeholder="Name, brand...">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Category</label>
+          <select name="category_id" class="form-select form-select-sm">
+            <option value="">{{ t.all_categories }}</option>
+            {% for c in categories %}
+            <option value="{{ c.category_id }}" {% if filters.category_id == c.category_id %}selected{% endif %}>
+              {{ c.name_ar if is_rtl else c.name_en }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Brand</label>
+          <select name="brand" class="form-select form-select-sm">
+            <option value="">All Brands</option>
+            {% for b in brands %}
+            <option value="{{ b }}" {% if filters.brand == b %}selected{% endif %}>{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Min EGP</label>
+            <input type="number" step="0.01" name="min_price" class="form-control form-control-sm" value="{{ filters.min_price or '' }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Max EGP</label>
+            <input type="number" step="0.01" name="max_price" class="form-control form-control-sm" value="{{ filters.max_price or '' }}">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Minimum Rating</label>
+          <select name="min_rating" class="form-select form-select-sm">
+            <option value="">Any Rating</option>
+            <option value="4.5" {% if filters.min_rating == 4.5 %}selected{% endif %}>4.5+ Stars</option>
+            <option value="4.0" {% if filters.min_rating == 4.0 %}selected{% endif %}>4.0+ Stars</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Sort By</label>
+          <select name="sort" class="form-select form-select-sm">
+            <option value="featured" {% if filters.sort == 'featured' %}selected{% endif %}>Featured</option>
+            <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+          </select>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStockOnly" {% if filters.in_stock %}checked{% endif %}>
+          <label class="form-check-label small" for="inStockOnly">In-Stock Only</label>
+        </div>
+        <button type="submit" class="btn btn-fresh btn-sm w-100 fw-semibold">Apply Filters</button>
+        <a href="{{ url_for('catalogue.products') }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Reset</a>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="fw-bold mb-0">{{ t.nav_catalogue }} ({{ products|length }} items)</h4>
+    </div>
+    {% if products %}
+    <div class="row g-3">
+      {% for p in products %}
+      <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card product-card h-100 p-3 shadow-sm">
+          <a href="{{ url_for('catalogue.detail', product_id=p.product_id) }}">
+            <div class="product-img-wrap mb-2"><img src="{{ p.primary_image_url }}" alt="{{ p.name_en }}"></div>
+          </a>
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="text-muted">{{ p.brand }}</span>
+            <span class="text-warning fw-bold"><i class="bi bi-star-fill"></i> {{ '%.1f'|format(p.avg_rating) }} ({{ p.total_reviews }})</span>
+          </div>
+          <h6 class="fw-bold mb-1">
+            <a href="{{ url_for('catalogue.detail', product_id=p.product_id) }}" class="text-dark text-decoration-none">
+              {{ p.name_ar if is_rtl else p.name_en }}
+            </a>
+          </h6>
+          <p class="small text-muted mb-2">{{ (p.description_ar if is_rtl else p.description_en)[:70] }}...</p>
+          <div class="mt-auto">
+            <div class="d-flex align-items-baseline gap-2 mb-2">
+              <span class="fs-5 fw-bold text-success">{{ '%.2f'|format(p.effective_price) }} {{ t.currency }}</span>
+              {% if p.discount_price %}<span class="small text-muted text-decoration-line-through">{{ '%.2f'|format(p.price) }}</span>{% endif %}
+            </div>
+            {% if p.is_out_of_stock or p.stock_quantity <= 0 %}
+              <span class="badge badge-soft-danger w-100 py-2">{{ t.out_of_stock }}</span>
+            {% elif g.user and g.user.role == 'Customer' %}
+              <form action="{{ url_for('cart.add_to_cart') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button class="btn btn-fresh btn-sm w-100" type="submit"><i class="bi bi-cart-plus me-1"></i>{{ t.add_to_cart }}</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('catalogue.detail', product_id=p.product_id) }}" class="btn btn-outline-success btn-sm w-100">Inspect Details</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center">
+      <h5>No products matched your filters</h5>
+      <p class="text-muted">Try adjusting price ranges or clearing search keywords.</p>
+      <a href="{{ url_for('catalogue.products') }}" class="btn btn-fresh mx-auto">Show All Products</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
